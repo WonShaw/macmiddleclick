@@ -1,40 +1,42 @@
 # MacMiddleClick
 
-一个只使用 macOS 公开 API 的菜单栏小工具：按住 `Fn` 点击左键，将输入转换为标准鼠标中键（Button 2）。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-支持：
+A menu bar utility built only on public macOS APIs: hold `Fn` and click the left button to turn the input into a standard middle click (button 2).
 
-- MacBook 内置触摸板按下
-- 触摸板“轻点来点按”
+Supported inputs:
+
+- MacBook built-in trackpad press
+- Trackpad "Tap to click"
 - Magic Trackpad
-- 普通鼠标左键
-- 按住拖动时转换为中键拖动
+- Regular mouse left button
+- Hold and drag, converted to a middle-button drag
 
-## 构建与运行
+## Build and run
 
-1. 使用 Xcode 打开 `MacMiddleClick.xcodeproj`。
-2. 选择 `MacMiddleClick` scheme 并运行。
-3. 尚未授权时，应用会先说明操作方法；点击“好，去授权”后，在 macOS 系统提示中打开“系统设置 → 隐私与安全性 → 辅助功能”，允许 MacMiddleClick。
-4. 回到任意应用，按住 `Fn` 后点击或拖动。
+1. Open `MacMiddleClick.xcodeproj` in Xcode.
+2. Select the `MacMiddleClick` scheme and run it.
+3. Before permission is granted, the app first explains what it needs. Click "OK, grant access", then in the macOS prompt open "System Settings → Privacy & Security → Accessibility" and allow MacMiddleClick.
+4. Go back to any app and click or drag while holding `Fn`.
 
-应用只显示在菜单栏，不显示 Dock 图标。授权、启用和禁用合并在同一个动态菜单项中：
+The app lives in the menu bar only and shows no Dock icon. Requesting permission, enabling, and disabling are merged into a single dynamic menu item:
 
-- 未授权：`Fn + 左键 → 中键：点击启用`
-- 已启用：`Fn + 左键 → 中键：已启用`
-- 已禁用：`Fn + 左键 → 中键：已禁用`
+- Not authorized: `Fn + Left Click → Middle Click: Click to Enable`
+- Enabled: `Fn + Left Click → Middle Click: Enabled`
+- Disabled: `Fn + Left Click → Middle Click: Disabled`
 
-禁用状态不会保存。重新启动应用或从菜单重新请求授权时，都会默认启用映射。
+The disabled state is not persisted. Restarting the app, or requesting permission again from the menu, re-enables the mapping by default.
 
-菜单中的自动启动选项会显示“开机后自动启动：已启用”或“开机后自动启动：已禁用”，点击即可切换。它使用 macOS 公开的登录项接口，首次运行时默认启用并尝试注册。启用后，MacMiddleClick 会在开机并进入桌面后自动运行。若系统需要用户批准，菜单会额外显示“需要在系统设置中允许自动启动…”，点击后打开“系统设置 → 通用 → 登录项”。用户主动禁用后，应用会记住该选择，不再尝试注册，也不会显示授权入口，直到用户重新启用。该设置与中键映射的临时启用/禁用状态相互独立。
+The launch-at-login item in the menu shows either "Start at Login: Enabled" or "Start at Login: Disabled", and clicking it toggles the setting. It uses the public macOS login item API, is enabled by default on first run, and tries to register itself then. Once enabled, MacMiddleClick starts automatically after boot when the desktop appears. If the system requires user approval, the menu additionally shows "Allow Start at Login in System Settings…", which opens "System Settings → General → Login Items". After the user disables it explicitly, the app remembers that choice, stops trying to register, and hides the approval entry until the user enables it again. This setting is independent of the temporary enabled/disabled state of the middle-click mapping.
 
-## 使用提示与已知限制
+## Usage notes and known limitations
 
-- 部分 Mac 键盘将 `Fn` 标为 `🌐`。如果松开按键时出现输入法切换或表情符号面板，可前往“系统设置 → 键盘”，把“按下 Fn 键时”或“按下 🌐 键时”改为“无操作”。该设置的名称会随键盘型号和 macOS 版本变化。Apple 也在[键盘设置说明](https://support.apple.com/guide/mac-help/kbdm162/mac)中列出了此按键的可配置行为。
-- MacMiddleClick 改写的是发送给目标应用的鼠标事件，不会改变物理设备的全局按钮状态。转换期间，`NSEvent.pressedMouseButtons` 或 `CGEventSource` 仍可能报告左键处于按下状态，而目标应用收到的是中键事件。绝大多数应用不受影响，但主动查询全局按钮状态的游戏、绘图或 CAD 软件可能出现不同表现。
+- Some Mac keyboards label `Fn` as `🌐`. If releasing the key switches your input source or opens the emoji panel, go to "System Settings → Keyboard" and set "Press fn key to" or "Press 🌐 key to" to "Do Nothing". The exact name of this setting varies by keyboard model and macOS version. Apple also documents the configurable behavior of this key in the [keyboard settings guide](https://support.apple.com/guide/mac-help/kbdm162/mac).
+- MacMiddleClick rewrites the mouse events delivered to the target app; it does not change the global button state of the physical device. During conversion, `NSEvent.pressedMouseButtons` or `CGEventSource` may still report the left button as pressed while the target app receives middle-button events. Nearly all apps are unaffected, but games, drawing tools, or CAD software that actively query the global button state may behave differently.
 
-## 测试
+## Tests
 
-在 Xcode 中选择 `MacMiddleClick` scheme 后按 `⌘U`，或者运行：
+Select the `MacMiddleClick` scheme in Xcode and press `⌘U`, or run:
 
 ```sh
 xcodebuild \
@@ -44,17 +46,17 @@ xcodebuild \
   test
 ```
 
-单元测试覆盖 Fn 点击状态机、完整中键拖动序列、事件字段改写、修饰键处理、事件监听被系统重置后的恢复状态，以及登录项的注册、注销、等待批准和错误路径。测试使用模拟登录项服务，不会修改运行测试的 Mac。创建真实的全局 Event Tap 仍需要在实际应用运行时授予辅助功能权限，因此不在无权限的单元测试进程中执行。
+Unit tests cover the Fn click state machine, the full middle-button drag sequence, event field rewriting, modifier handling, recovery after the system resets the event tap, and login item registration, unregistration, pending approval, and error paths. The tests use a mock login item service and do not modify the Mac running them. Creating a real global event tap still requires accessibility permission granted to the running app, so it is not exercised in the unprivileged unit test process.
 
-## 技术实现
+## Implementation
 
-- `CGEventTap` 监听左键按下、拖动和释放。
-- 检查公开的 `CGEventFlags.maskSecondaryFn` 标记。
-- 将事件改写为 `otherMouseDown`、`otherMouseDragged`、`otherMouseUp`，并把按钮号设置为 2。
-- 使用 `AXIsProcessTrusted` 请求事件改写所需的辅助功能权限。
-- 在应用启动、用户打开菜单、前台应用切换，以及 Event Tap 被系统禁用时检查辅助功能权限并恢复事件监听；不使用定时轮询。
-- 检查 Event Tap 的启用状态和 Mach Port 有效性，并在端口失效时通过回调清理旧监听、触发自动重建。
-- 禁止同时运行多个 MacMiddleClick 实例，避免多个 Event Tap 重复处理输入。
-- 使用 `SMAppService.mainApp` 注册或注销当前应用的登录项。
+- `CGEventTap` observes left button down, drag, and up events.
+- Checks the public `CGEventFlags.maskSecondaryFn` flag.
+- Rewrites events into `otherMouseDown`, `otherMouseDragged`, and `otherMouseUp` with button number 2.
+- Uses `AXIsProcessTrusted` to request the accessibility permission needed for event rewriting.
+- Checks accessibility permission and restores event monitoring at app launch, when the user opens the menu, on frontmost app changes, and when the system disables the event tap; no timer-based polling.
+- Checks the enabled state of the event tap and the validity of its Mach port, and cleans up the stale monitor through a callback to trigger an automatic rebuild when the port becomes invalid.
+- Prevents multiple MacMiddleClick instances from running at once, so input is not processed twice by duplicate event taps.
+- Uses `SMAppService.mainApp` to register or unregister the app's login item.
 
-不使用 `MultitouchSupport.framework` 或其他私有 API。
+No use of `MultitouchSupport.framework` or any other private API.
