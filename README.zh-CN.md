@@ -15,7 +15,7 @@
 ## 构建与运行
 
 1. 使用 Xcode 打开 `MacMiddleClick.xcodeproj`。
-2. 选择 `MacMiddleClick` scheme 并运行。
+2. 选择 `MacMiddleClick-Debug` scheme 并运行。
 3. 尚未授权时，应用会先说明操作方法；点击“好，去授权”后，在 macOS 系统提示中打开“系统设置 → 隐私与安全性 → 辅助功能”，允许 MacMiddleClick。
 4. 回到任意应用，按住 `Fn` 后点击或拖动。
 
@@ -36,12 +36,12 @@
 
 ## 测试
 
-在 Xcode 中选择 `MacMiddleClick` scheme 后按 `⌘U`，或者运行：
+在 Xcode 中选择 `MacMiddleClick-Debug` scheme 后按 `⌘U`，或者运行：
 
 ```sh
 xcodebuild \
   -project MacMiddleClick.xcodeproj \
-  -scheme MacMiddleClick \
+  -scheme MacMiddleClick-Debug \
   -destination 'platform=macOS,arch=arm64' \
   test
 ```

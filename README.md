@@ -15,7 +15,7 @@ Supported inputs:
 ## Build and run
 
 1. Open `MacMiddleClick.xcodeproj` in Xcode.
-2. Select the `MacMiddleClick` scheme and run it.
+2. Select the `MacMiddleClick-Debug` scheme and run it.
 3. Before permission is granted, the app first explains what it needs. Click "OK, grant access", then in the macOS prompt open "System Settings → Privacy & Security → Accessibility" and allow MacMiddleClick.
 4. Go back to any app and click or drag while holding `Fn`.
 
@@ -36,12 +36,12 @@ The launch-at-login item in the menu shows either "Start at Login: Enabled" or "
 
 ## Tests
 
-Select the `MacMiddleClick` scheme in Xcode and press `⌘U`, or run:
+Select the `MacMiddleClick-Debug` scheme in Xcode and press `⌘U`, or run:
 
 ```sh
 xcodebuild \
   -project MacMiddleClick.xcodeproj \
-  -scheme MacMiddleClick \
+  -scheme MacMiddleClick-Debug \
   -destination 'platform=macOS,arch=arm64' \
   test
 ```
