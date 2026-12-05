@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MacMiddleClick</title>
+  <meta name="description" content="Hold Fn and click to middle-click on your Mac.">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./"><img src="assets/icon.png" alt="">MacMiddleClick</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="zh">中文</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div class="hero">
+        <img src="assets/icon.png" alt="MacMiddleClick">
+        <h1>MacMiddleClick</h1>
+        <p class="lead" data-t="lead1">Hold <kbd>Fn</kbd> and click to middle-click.</p>
+        <a class="btn" href="https://github.com/WonShaw/macmiddleclick/releases/latest/download/MacMiddleClick.zip" data-t="download">Download</a>
+        <p class="fine" data-t="fine">For Macs with Apple silicon, macOS 13 or later · Free and open source</p>
+        <p class="fine"><a href="https://github.com/WonShaw/macmiddleclick/releases" data-t="older">Earlier versions</a></p>
+      </div>
+
+      <section class="setup">
+        <h2 data-t="setupTitle">First launch</h2>
+        <p data-t="setup">MacMiddleClick isn't from the App Store, so macOS stops it the first time it opens. Unzip it, move it to Applications, then either:</p>
+        <ol>
+          <li data-t="way1">Open it once, then go to System Settings → Privacy &amp; Security and click “Open Anyway”.</li>
+          <li><span data-t="way2">Or run this in Terminal:</span>
+            <code class="mono">xattr -dr com.apple.quarantine /Applications/MacMiddleClick.app</code></li>
+        </ol>
+        <p data-t="access">Then allow it in System Settings → Privacy &amp; Security → Accessibility, which it needs to turn your clicks into middle clicks. It only changes clicks made while Fn is held, and sends nothing anywhere.</p>
+        <p class="tip" data-t="tip">If pressing Fn (🌐) switches the input source or opens the emoji picker, set “Press 🌐 key to” to “Do Nothing” in System Settings → Keyboard.</p>
+      </section>
+    </main>
+
+    <footer>
+      © SiuTech ·
+      <a href="https://github.com/WonShaw/macmiddleclick" data-t="source">Source code</a> ·
+      <a href="https://github.com/WonShaw/macmiddleclick/issues" data-t="feedback">Feedback</a>
+    </footer>
+  </div>
+
+  <script>
+    const T = {
+      en: {
+        lead1: 'Hold <kbd>Fn</kbd> and click to middle-click.',
+        download: 'Download',
+        fine: 'For Macs with Apple silicon, macOS 13 or later · Free and open source',
+        older: 'Earlier versions',
+        setupTitle: 'First launch',
+        setup: 'MacMiddleClick isn’t from the App Store, so macOS stops it the first time it opens. Unzip it, move it to Applications, then either:',
+        way1: 'Open it once, then go to System Settings → Privacy &amp; Security and click “Open Anyway”.',
+        way2: 'Or run this in Terminal:',
+        access: 'Then allow it in System Settings → Privacy &amp; Security → Accessibility, which it needs to turn your clicks into middle clicks. It only changes clicks made while Fn is held, and sends nothing anywhere.',
+        tip: 'If pressing Fn (🌐) switches the input source or opens the emoji picker, set “Press 🌐 key to” to “Do Nothing” in System Settings → Keyboard.',
+        source: 'Source code',
+        feedback: 'Feedback',
+      },
+      zh: {
+        lead1: '按住 <kbd>Fn</kbd> 点一下，就是鼠标中键。',
+        download: '下载',
+        fine: '适用于 Apple 芯片的 Mac，macOS 13 及以上 · 免费开源',
+        older: '历史版本',
+        setupTitle: '第一次打开',
+        setup: 'MacMiddleClick 不是从 App Store 下载的，第一次打开会被 macOS 拦下。解压后把它拖进“应用程序”，然后任选一种方式：',
+        way1: '先打开一次，再到“系统设置 → 隐私与安全性”里点“仍要打开”。',
+        way2: '或者在终端里运行：',
+        access: '之后在“系统设置 → 隐私与安全性 → 辅助功能”里允许它，它需要这个权限才能把点击变成中键。它只改动按住 Fn 时的点击，不会把任何东西发送出去。',
+        tip: '如果按 Fn（🌐）会切换输入法或打开表情面板，可以到“系统设置 → 键盘”，把“按下 🌐 键时”设为“不执行任何操作”。',
+        source: '源代码',
+        feedback: '反馈',
+      },
+    };
+
+    function pick() {
+      const saved = localStorage.getItem('lang');
+      if (saved && T[saved]) return saved;
+      return (navigator.languages || [navigator.language]).some(l => /^zh/i.test(l)) ? 'zh' : 'en';
+    }
+
+    function apply(lang) {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = T[lang][el.dataset.t]; });
+      document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    }
+
+    document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+      localStorage.setItem('lang', b.dataset.lang);
+      apply(b.dataset.lang);
+    }));
+    apply(pick());
+  </script>
+</body>
+</html>
