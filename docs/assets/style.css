@@ -28,15 +28,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--navy); text-underline-offset: 3px; }
-.wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+.wrap { position: relative; z-index: 1; width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+/* Clicks landing behind the page (motion.js). */
+#motion { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* Top bar */
 .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; text-decoration: none; }
 .brand img { width: 28px; height: 28px; }
-.lang { display: inline-flex; padding: 3px; background: rgba(255, 255, 255, 0.8); border: 1px solid var(--border); border-radius: 999px; }
-.lang button { padding: 5px 12px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; border-radius: 999px; cursor: pointer; }
-.lang button[aria-pressed="true"] { color: #ffffff; background: var(--navy); }
+/* Language: a light track with a white thumb that slides to the language picked. */
+.lang { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.055); }
+.lang .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 999px; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); transition: left 0.5s cubic-bezier(0.34, 1.4, 0.5, 1), width 0.5s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.lang button { position: relative; z-index: 1; padding: 5px 12px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; border-radius: 999px; cursor: pointer; transition: color 0.25s ease; }
+.lang button[aria-pressed="true"] { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .lang .thumb { transition: none; } }
 
 /* The app on the left, how to open it the first time on the right; one above the other on narrow screens. */
 .layout { min-height: calc(100vh - 150px); display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding: 32px 0; }

@@ -10,10 +10,12 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+  <canvas id="motion" aria-hidden="true"></canvas>
   <div class="wrap">
     <header class="top">
       <a class="brand" href="./"><img src="assets/icon.png" alt="">MacMiddleClick</a>
       <div class="lang" role="group" aria-label="Language">
+        <span class="thumb" aria-hidden="true"></span>
         <button type="button" data-lang="en">English</button>
         <button type="button" data-lang="zh">中文</button>
       </div>
@@ -49,6 +51,7 @@
     </footer>
   </div>
 
+  <script src="assets/lang-sweep.js"></script>
   <script>
     const T = {
       en: {
@@ -91,13 +94,35 @@
       document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
       document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = T[lang][el.dataset.t]; });
       document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+      moveThumb(lang);
     }
 
+    // The thumb under the language picked.
+    function moveThumb(lang) {
+      const b = document.querySelector(`.lang button[data-lang="${lang}"]`);
+      const thumb = document.querySelector('.lang .thumb');
+      thumb.style.left = b.offsetLeft + 'px';
+      thumb.style.width = b.offsetWidth + 'px';
+    }
+
+    let current = null;
     document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
-      localStorage.setItem('lang', b.dataset.lang);
-      apply(b.dataset.lang);
+      const lang = b.dataset.lang;
+      if (lang === current) return;
+      current = lang;
+      localStorage.setItem('lang', lang);
+      moveThumb(lang);
+      document.querySelectorAll('.lang button').forEach(x => x.setAttribute('aria-pressed', x.dataset.lang === lang));
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      langSweep(key => T[lang][key], () => apply(lang));
     }));
-    apply(pick());
+    current = pick();
+    // Placed before it can slide, so that the page doesn't open with the thumb moving in.
+    const thumb = document.querySelector('.lang .thumb');
+    thumb.style.transition = 'none';
+    apply(current);
+    requestAnimationFrame(() => requestAnimationFrame(() => { thumb.style.transition = ''; }));
   </script>
+  <script src="assets/motion.js"></script>
 </body>
 </html>
